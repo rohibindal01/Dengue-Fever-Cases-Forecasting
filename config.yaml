@@ -1,0 +1,59 @@
+project:
+  name: "Dengue Fever Cases Forecasting"
+  seed: 42
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  train_features: "dengue_features_train.csv"
+  train_labels: "dengue_labels_train.csv"
+  test_features: "dengue_features_test.csv"
+  cities:
+    - sj   # San Juan, Puerto Rico
+    - iq   # Iquitos, Peru
+  validation_split: 0.2   # last 20% of time series per city
+
+features:
+  target: "total_cases"
+  lag_weeks: [1, 2, 3, 4, 8]
+  rolling_windows: [4, 8]
+  cyclical_cols: ["weekofyear"]
+  drop_cols:
+    - "week_start_date"
+
+models:
+  random_forest:
+    n_estimators: 200
+    max_depth: 10
+    min_samples_leaf: 4
+    random_state: 42
+
+  xgboost:
+    n_estimators: 300
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+  lightgbm:
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 20
+    random_state: 42
+
+  sarima:
+    order: [1, 1, 1]
+    seasonal_order: [1, 1, 1, 52]
+
+tuning:
+  method: "optuna"          # "grid" | "optuna"
+  n_trials: 50              # Optuna trials
+  cv_splits: 5              # TimeSeriesSplit folds
+  best_model: "xgboost"
+
+output:
+  models_dir: "models"
+  figures_dir: "reports/figures"
+  results_csv: "reports/model_comparison.csv"
